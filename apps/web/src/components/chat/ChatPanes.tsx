@@ -496,7 +496,7 @@ const PaneLeaf = memo(function PaneLeaf({
         ) : (
           <div
             role="tablist"
-            aria-label={gt("Threads in this pane")}
+            aria-label={gt`Threads in this pane`}
             className="flex h-full min-w-0 items-stretch overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             onWheel={(event) => {
               if (event.deltaX === 0) event.currentTarget.scrollLeft += event.deltaY;
@@ -532,8 +532,8 @@ const PaneLeaf = memo(function PaneLeaf({
           <Button
             variant="ghost"
             size="icon-micro"
-            aria-label={gt("New tab in this pane")}
-            title={gt("New tab")}
+            aria-label={gt`New tab in this pane`}
+            title={gt`New tab`}
             onPointerDown={(event) => event.stopPropagation()}
             onClick={newTab}
           >
@@ -555,11 +555,9 @@ const PaneLeaf = memo(function PaneLeaf({
             variant="ghost"
             size="icon-micro"
             aria-label={
-              tabs.length > 1
-                ? gt("Close pane and its tabs")
-                : gt("Close pane for {title}", { title })
+              tabs.length > 1 ? gt`Close pane and its tabs` : gt`Close pane for ${{ title }}`
             }
-            title={tabs.length > 1 ? gt("Close pane and its tabs") : gt("Close pane")}
+            title={tabs.length > 1 ? gt`Close pane and its tabs` : gt`Close pane`}
             onPointerDown={(event) => event.stopPropagation()}
             onClick={close}
           >
@@ -645,8 +643,8 @@ function PaneTab({
         <Button
           variant="ghost"
           size="icon-micro"
-          aria-label={gt("Close tab {title}", { title })}
-          title={gt("Close tab")}
+          aria-label={gt`Close tab ${{ title }}`}
+          title={gt`Close tab`}
           onPointerDown={(event) => event.stopPropagation()}
           onClick={onClose}
         >
@@ -757,7 +755,7 @@ function ResizeHandle({
       role="separator"
       aria-orientation={horizontal ? "vertical" : "horizontal"}
       data-chat-pane-resize
-      aria-label={gt("Resize panes")}
+      aria-label={gt`Resize panes`}
       aria-valuemin={15}
       aria-valuemax={85}
       aria-valuenow={Math.round(ratio * 100)}

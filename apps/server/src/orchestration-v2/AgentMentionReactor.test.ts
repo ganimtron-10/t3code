@@ -185,6 +185,7 @@ describe("AgentMentionReactor", () => {
     const dispatched: Array<unknown> = [];
     const layer = AgentMentionReactor.layer.pipe(
       Layer.provide(
+        // oxlint-disable-next-line t3code/no-mock-soup-in-tests -- isolated reactor unit test stub
         Layer.mock(Orchestrator.OrchestratorV2)({
           dispatch: (command) => {
             dispatched.push(command);
@@ -194,6 +195,7 @@ describe("AgentMentionReactor", () => {
         }),
       ),
       Layer.provide(
+        // oxlint-disable-next-line t3code/no-mock-soup-in-tests -- isolated reactor unit test stub
         Layer.mock(ProjectionStore.ProjectionStoreV2)({
           getThread: () => Effect.die("no members"),
           getThreadRecords: () =>

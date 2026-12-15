@@ -19,7 +19,7 @@ import {
   PlusIcon,
   Trash2Icon,
 } from "lucide-react";
-import { T, useGT } from "gt-react";
+import { T, useGT, useMessages } from "gt-react";
 import { type ReactNode, useState } from "react";
 
 import { requestConfirmDialog } from "../../confirmDialog";
@@ -136,7 +136,7 @@ function AgentsEnvironmentSettings({ environmentId }: { readonly environmentId: 
     const result = await readSoul({ environmentId, input: { id: profile.id } });
     if (result._tag === "Failure") {
       if (!isAtomCommandInterrupted(result)) {
-        reportFailure(gt("Could not read SOUL.md"), squashAtomCommandFailure(result));
+        reportFailure(gt`Could not read SOUL.md`, squashAtomCommandFailure(result));
       }
       return;
     }
@@ -144,10 +144,7 @@ function AgentsEnvironmentSettings({ environmentId }: { readonly environmentId: 
   };
 
   const remove = async (profile: AgentProfile) => {
-    const message = gt(
-      "Remove {name}?\nIts SOUL.md is deleted too. Threads it already joined stay.",
-      { name: profile.name },
-    );
+    const message = gt`Remove ${{ name: profile.name }}?\nIts SOUL.md is deleted too. Threads it already joined stay.`;
     const confirmed =
       (await requestConfirmDialog(message, { variant: "destructive" })) ?? window.confirm(message);
     if (!confirmed) return;
@@ -157,7 +154,7 @@ function AgentsEnvironmentSettings({ environmentId }: { readonly environmentId: 
     });
     if (saved._tag === "Failure") {
       if (!isAtomCommandInterrupted(saved)) {
-        reportFailure(gt("Could not remove the bot"), squashAtomCommandFailure(saved));
+        reportFailure(gt`Could not remove the bot`, squashAtomCommandFailure(saved));
       }
       return;
     }
@@ -165,7 +162,7 @@ function AgentsEnvironmentSettings({ environmentId }: { readonly environmentId: 
     const removed = await removeSoul({ environmentId, input: { id: profile.id } });
     if (removed._tag === "Failure" && !isAtomCommandInterrupted(removed)) {
       reportFailure(
-        gt("The bot was removed, but its SOUL.md was not"),
+        gt`The bot was removed, but its SOUL.md was not`,
         squashAtomCommandFailure(removed),
       );
     }
@@ -187,7 +184,7 @@ function AgentsEnvironmentSettings({ environmentId }: { readonly environmentId: 
     <SettingsPageContainer>
       <SettingsSection
         id="agent-bots"
-        title={gt("Agents")}
+        title={gt`Agents`}
         variant="plain"
         headerAction={profiles.length > 0 ? newBotButton("xs") : null}
       >
@@ -211,7 +208,7 @@ function AgentsEnvironmentSettings({ environmentId }: { readonly environmentId: 
             <EmptyContent>{newBotButton("sm")}</EmptyContent>
           </Empty>
         ) : (
-          <SettingsSection title={gt("Bots")} hideTitle>
+          <SettingsSection title={gt`Bots`} hideTitle>
             {profiles.map((profile) => (
               <SettingsRow
                 key={profile.id}
@@ -233,7 +230,7 @@ function AgentsEnvironmentSettings({ environmentId }: { readonly environmentId: 
                           size="icon-sm"
                           variant="ghost"
                           disabled={!canWrite}
-                          aria-label={gt("Actions for {name}", { name: profile.name })}
+                          aria-label={gt`Actions for ${{ name: profile.name }}`}
                         />
                       }
                     >
@@ -325,9 +322,10 @@ function AgentBotEditorDialog({
   readonly onClose: () => void;
 }) {
   const gt = useGT();
+  const messages = useMessages();
   const interactionModeLabels: Record<ProviderInteractionMode, string> = {
-    default: gt("Build", { $context: "interaction mode" }),
-    plan: gt("Plan", { $context: "interaction mode" }),
+    default: gt({ context: "interaction mode" })`Build`,
+    plan: gt({ context: "interaction mode" })`Plan`,
   };
   const settings = useEnvironmentSettings(environmentId);
   const providers =
@@ -374,7 +372,7 @@ function AgentBotEditorDialog({
     if (wrote?._tag === "Failure") {
       setSaving(false);
       if (!isAtomCommandInterrupted(wrote)) {
-        reportFailure(gt("Could not save SOUL.md"), squashAtomCommandFailure(wrote));
+        reportFailure(gt`Could not save SOUL.md`, squashAtomCommandFailure(wrote));
       }
       return;
     }
@@ -385,7 +383,7 @@ function AgentBotEditorDialog({
     setSaving(false);
     if (saved._tag === "Failure") {
       if (!isAtomCommandInterrupted(saved)) {
-        reportFailure(gt("Could not save the bot"), squashAtomCommandFailure(saved));
+        reportFailure(gt`Could not save the bot`, squashAtomCommandFailure(saved));
       }
       return;
     }
@@ -402,20 +400,16 @@ function AgentBotEditorDialog({
       <DialogPopup className="max-w-xl">
         <DialogHeader>
           <DialogTitle>
-            {draft.savedId === null
-              ? gt("New bot")
-              : gt("Edit {name}", { name: initialDraft.name })}
+            {draft.savedId === null ? gt`New bot` : gt`Edit ${{ name: initialDraft.name }}`}
           </DialogTitle>
           <DialogDescription>
-            {gt("Tag it with @{handle} in any thread to bring it in.", {
-              handle: draft.id || "handle",
-            })}
+            {gt`Tag it with @${{ handle: draft.id || "handle" }} in any thread to bring it in.`}
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>
           <fieldset disabled={saving} className="min-w-0 space-y-5">
             <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3">
-              <Field label={gt("Avatar")} htmlFor="agent-bot-avatar">
+              <Field label={gt`Avatar`} htmlFor="agent-bot-avatar">
                 <Input
                   id="agent-bot-avatar"
                   value={draft.avatar}
@@ -424,23 +418,23 @@ function AgentBotEditorDialog({
                   onChange={(event) => setDraft({ ...draft, avatar: event.target.value })}
                 />
               </Field>
-              <Field label={gt("Name")} htmlFor="agent-bot-name" error={visibleErrors.name}>
+              <Field label={gt`Name`} htmlFor="agent-bot-name" error={visibleErrors.name}>
                 <Input
                   id="agent-bot-name"
                   value={draft.name}
                   maxLength={64}
-                  placeholder={gt("Reviewer")}
+                  placeholder={gt`Reviewer`}
                   autoFocus
                   onChange={(event) => setDraft(withAgentBotName(draft, event.target.value))}
                 />
               </Field>
             </div>
             <Field
-              label={gt("Handle")}
+              label={gt`Handle`}
               hint={
                 draft.savedId === null
-                  ? gt("Lowercase letters, digits and hyphens")
-                  : gt("Fixed once saved")
+                  ? gt`Lowercase letters, digits and hyphens`
+                  : gt`Fixed once saved`
               }
               htmlFor="agent-bot-id"
               error={visibleErrors.id}
@@ -456,20 +450,20 @@ function AgentBotEditorDialog({
                 }
               />
             </Field>
-            <Field label={gt("Role")} hint={gt("Optional")} htmlFor="agent-bot-role">
+            <Field label={gt`Role`} hint={gt`Optional`} htmlFor="agent-bot-role">
               <Input
                 id="agent-bot-role"
                 value={draft.role}
                 maxLength={200}
-                placeholder={gt("Reviews diffs before they merge")}
+                placeholder={gt`Reviews diffs before they merge`}
                 onChange={(event) => setDraft({ ...draft, role: event.target.value })}
               />
             </Field>
-            <Field label={gt("Model")}>
+            <Field label={gt`Model`}>
               <div className="flex flex-wrap items-center gap-2">
                 <Switch
                   checked={selection !== null}
-                  aria-label={gt("Use its own model")}
+                  aria-label={gt`Use its own model`}
                   disabled={selection === null && defaultSelection === null}
                   onCheckedChange={(checked) =>
                     setDraft({ ...draft, modelSelection: checked ? defaultSelection : null })
@@ -490,7 +484,7 @@ function AgentBotEditorDialog({
                       modelOptionsByInstance={modelOptionsByInstance}
                       isComposerOwned={false}
                       triggerClassName={SETTINGS_PICKER_TRIGGER_CLASSNAME}
-                      triggerAriaLabel={gt("Bot model")}
+                      triggerAriaLabel={gt`Bot model`}
                       onInstanceModelChange={(instanceId, model) =>
                         setDraft({
                           ...draft,
@@ -524,7 +518,7 @@ function AgentBotEditorDialog({
               </div>
             </Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label={gt("Access")}>
+              <Field label={gt`Access`}>
                 <Select
                   value={draft.runtimeMode ?? INHERIT}
                   onValueChange={(value) =>
@@ -534,14 +528,14 @@ function AgentBotEditorDialog({
                     })
                   }
                   items={[
-                    { value: INHERIT, label: gt("Same as the thread") },
+                    { value: INHERIT, label: gt`Same as the thread` },
                     ...runtimeModeOptions.map((mode) => ({
                       value: mode,
-                      label: runtimeModeConfig[mode].label,
+                      label: messages(runtimeModeConfig[mode].label),
                     })),
                   ]}
                 >
-                  <SelectTrigger aria-label={gt("Bot access")}>
+                  <SelectTrigger aria-label={gt`Bot access`}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectPopup>
@@ -550,13 +544,13 @@ function AgentBotEditorDialog({
                     </SelectItem>
                     {runtimeModeOptions.map((mode) => (
                       <SelectItem key={mode} value={mode}>
-                        {runtimeModeConfig[mode].label}
+                        {messages(runtimeModeConfig[mode].label)}
                       </SelectItem>
                     ))}
                   </SelectPopup>
                 </Select>
               </Field>
-              <Field label={gt("Mode")}>
+              <Field label={gt`Mode`}>
                 <Select
                   value={draft.interactionMode ?? INHERIT}
                   onValueChange={(value) =>
@@ -567,12 +561,12 @@ function AgentBotEditorDialog({
                     })
                   }
                   items={[
-                    { value: INHERIT, label: gt("Same as the thread") },
+                    { value: INHERIT, label: gt`Same as the thread` },
                     { value: "default", label: interactionModeLabels.default },
                     { value: "plan", label: interactionModeLabels.plan },
                   ]}
                 >
-                  <SelectTrigger aria-label={gt("Bot mode")}>
+                  <SelectTrigger aria-label={gt`Bot mode`}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectPopup>
@@ -590,7 +584,7 @@ function AgentBotEditorDialog({
                 {/* oxlint-disable-next-line t3code/no-untranslated-copy -- a file name */}
                 <Label htmlFor="agent-bot-soul">SOUL.md</Label>
                 <ToggleGroup
-                  aria-label={gt("SOUL.md view")}
+                  aria-label={gt`SOUL.md view`}
                   value={[soulView]}
                   onValueChange={(values) => {
                     const next = values[0];
@@ -627,10 +621,7 @@ function AgentBotEditorDialog({
                 </div>
               )}
               <p className="text-xs text-muted-foreground">
-                {gt(
-                  "The bot’s persona and rules, saved as {path} in the T3 home folder. Edits there apply on its next turn.",
-                  { path: `agents/${draft.id || "<handle>"}/SOUL.md` },
-                )}
+                {gt`The bot’s persona and rules, saved as ${{ path: `agents/${draft.id || "<handle>"}/SOUL.md` }} in the T3 home folder. Edits there apply on its next turn.`}
               </p>
               {visibleErrors.soul ? (
                 <p className="text-xs text-destructive">{visibleErrors.soul}</p>
@@ -643,7 +634,7 @@ function AgentBotEditorDialog({
             <T>Cancel</T>
           </DialogClose>
           <Button size="sm" disabled={saving} onClick={() => void save()}>
-            {draft.savedId === null ? gt("Create bot") : gt("Save")}
+            {draft.savedId === null ? gt`Create bot` : gt`Save`}
           </Button>
         </DialogFooter>
       </DialogPopup>
