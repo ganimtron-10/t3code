@@ -40,14 +40,14 @@ export function ThreadAgentParticipants({
   }
   if (participants.length === 0) return null;
   return (
-    <div className="flex shrink-0 items-center gap-1" aria-label={gt("Bots in this conversation")}>
+    <div className="flex shrink-0 items-center gap-1" aria-label={gt`Bots in this conversation`}>
       {participants.map(({ profile, threadId }) => (
         <Tooltip key={profile.id}>
           <TooltipTrigger
             render={
               <button
                 type="button"
-                aria-label={gt("Open {name}’s thread", { name: profile.name })}
+                aria-label={gt`Open ${{ name: profile.name }}’s thread`}
                 disabled={threadId === threadRef.threadId}
                 onClick={() => onOpenThread(threadId)}
                 className="inline-flex max-w-32 cursor-pointer items-center gap-1 rounded-full py-0.5 pe-1.5 ps-0.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:cursor-default disabled:hover:bg-transparent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"

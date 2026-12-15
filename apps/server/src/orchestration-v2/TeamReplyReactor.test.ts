@@ -61,6 +61,7 @@ function handleWith(input: {
   const dispatched: Array<OrchestrationV2Command> = [];
   const layer = TeamReplyReactor.layer.pipe(
     Layer.provide(
+      // oxlint-disable-next-line t3code/no-mock-soup-in-tests -- isolated reactor unit test stub
       Layer.mock(Orchestrator.OrchestratorV2)({
         dispatch: (command) => {
           dispatched.push(command as OrchestrationV2Command);
@@ -70,6 +71,7 @@ function handleWith(input: {
       }),
     ),
     Layer.provide(
+      // oxlint-disable-next-line t3code/no-mock-soup-in-tests -- isolated reactor unit test stub
       Layer.mock(ProjectionStore.ProjectionStoreV2)({
         getThread: (id) =>
           Effect.succeed(
